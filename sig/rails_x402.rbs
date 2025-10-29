@@ -1,0 +1,41 @@
+module RailsX402
+  VERSION: String
+
+  class Error < StandardError
+  end
+
+  class ConfigurationError < StandardError
+  end
+
+  class Configuration
+    attr_accessor network: String
+    attr_accessor asset: String
+    attr_accessor wallet_address: String?
+    attr_accessor price_cents: Integer
+    attr_accessor price_currency: String
+    attr_accessor facilitator_url: String?
+    attr_accessor signing_public_key: String?
+
+    def initialize: () -> void
+    def validate!: () -> void
+  end
+
+  class Middleware
+    def initialize: (untyped app) -> void
+    def call: (Hash[String, untyped] env) -> [Integer, Hash[String, String], Array[String]]
+
+    private
+
+    def payment_required?: (Rack::Request request) -> bool
+    def payment_required_response: () -> [Integer, Hash[String, String], Array[String]]
+  end
+
+  class Railtie < Rails::Railtie
+  end
+
+  def self.configuration: () -> Configuration
+  def self.configuration=: (Configuration) -> Configuration
+  def self.configure: () { (Configuration) -> void } -> void
+  def self.reset_configuration!: () -> Configuration
+end
+

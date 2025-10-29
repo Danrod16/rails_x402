@@ -1,0 +1,38 @@
+/.bundle/
+/.yardoc
+/_yardoc/
+/coverage/
+/doc/
+/pkg/
+/spec/reports/
+/tmp/
+
+# rspec failure tracking
+.rspec_status
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Gem files
+*.gem
+
+# Logs
+*.log
+
+# Ruby version managers
+.ruby-version
+.ruby-gemset
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
