@@ -92,4 +92,3 @@ RSpec.describe RailsX402::Money do
     end
   end
 end
-

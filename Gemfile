@@ -14,3 +14,5 @@ gem "rubocop", "~> 1.21"
 gem "rubocop-rspec", "~> 2.0"
 
 gem "rack", "~> 2.0"
+
+gem "webmock", "~> 3.0"

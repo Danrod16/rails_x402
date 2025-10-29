@@ -49,14 +49,14 @@ module RailsX402
 
         request = Net::HTTP::Post.new(uri.path, { "Content-Type" => "application/json" })
         request.body = JSON.generate({
-          payment_header: payment_header,
-          resource: resource,
-          amount_atomic: amount_atomic.to_s,
-          asset: asset,
-          network: network,
-          nonce: nonce,
-          expires_at: expires_at
-        })
+                                       payment_header: payment_header,
+                                       resource: resource,
+                                       amount_atomic: amount_atomic.to_s,
+                                       asset: asset,
+                                       network: network,
+                                       nonce: nonce,
+                                       expires_at: expires_at
+                                     })
 
         response = http.request(request)
         return false unless response.code == "200"
@@ -87,4 +87,3 @@ module RailsX402
     end
   end
 end
-

@@ -6,52 +6,53 @@ module RailsX402
   class Middleware
     def initialize(app)
       @app = app
+      @verifier = Verifier.for_config(RailsX402.configuration)
     end
 
     def call(env)
       request = Rack::Request.new(env)
 
-      # Check if payment is required for this request
-      return payment_required_response if payment_required?(request)
+      # Check if payment header is present
+      payment_header = request.env["HTTP_X_PAYMENT"]
 
+      return payment_required_response(request) if payment_header.nil? || payment_header.empty?
+
+      # Verify the payment
+      return payment_required_response(request) unless verify_payment(request, payment_header)
+
+      # Payment verified, pass through to the app
       @app.call(env)
     end
 
     private
 
-    def payment_required?(request)
-      # Placeholder logic - implement your own payment verification
-      # For example, check for valid payment token in headers
-      payment_token = request.env["HTTP_X_PAYMENT_TOKEN"]
-      payment_token.nil? || payment_token.empty?
-    end
-
-    def payment_required_response
+    def verify_payment(request, payment_header)
       config = RailsX402.configuration
 
-      response_body = {
-        error: "Payment Required",
-        message: "This resource requires payment to access",
-        payment_details: {
-          network: config.network,
-          asset: config.asset,
-          wallet_address: config.wallet_address,
-          price: {
-            amount: config.price_cents,
-            currency: config.price_currency
-          },
-          facilitator_url: config.facilitator_url
-        }
-      }
+      # Calculate atomic units for verification
+      amount_atomic = Money.atomic_units_for(
+        asset: config.asset,
+        price_cents: config.price_cents,
+        price_currency: config.price_currency
+      )
+
+      @verifier.verify(
+        payment_header: payment_header,
+        resource: request.path,
+        amount_atomic: amount_atomic,
+        asset: config.asset,
+        network: config.network
+      )
+    end
+
+    def payment_required_response(request)
+      json_body = Response.payment_required_json(request)
+      headers = Response.payment_required_headers
 
       [
         402,
-        {
-          "Content-Type" => "application/json",
-          "X-Payment-Network" => config.network.to_s,
-          "X-Payment-Asset" => config.asset.to_s
-        },
-        [JSON.generate(response_body)]
+        headers,
+        [JSON.generate(json_body)]
       ]
     end
   end

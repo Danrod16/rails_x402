@@ -106,4 +106,3 @@ RSpec.describe RailsX402::Response do
     end
   end
 end
-

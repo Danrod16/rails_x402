@@ -33,4 +33,3 @@ module RailsX402
     end
   end
 end
-
